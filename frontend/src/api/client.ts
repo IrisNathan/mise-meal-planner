@@ -1,0 +1,35 @@
+import type { components } from './schema.d'
+
+export type Recipe = components['schemas']['RecipeRead']
+export type RecipeCreate = components['schemas']['RecipeCreate']
+export type User = components['schemas']['UserRead']
+export type UserCreate = components['schemas']['UserCreate']
+
+const BASE = ''
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
+  })
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  return res.json() as Promise<T>
+}
+
+export const api = {
+  auth: {
+    login: (body: UserCreate) =>
+      request<User>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+    register: (body: UserCreate) =>
+      request<User>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+    logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  },
+  recipes: {
+    list: () => request<Recipe[]>('/recipes'),
+    get: (id: number) => request<Recipe>(`/recipes/${id}`),
+    create: (body: RecipeCreate) =>
+      request<Recipe>('/recipes', { method: 'POST', body: JSON.stringify(body) }),
+    delete: (id: number) => request<void>(`/recipes/${id}`, { method: 'DELETE' }),
+  },
+}

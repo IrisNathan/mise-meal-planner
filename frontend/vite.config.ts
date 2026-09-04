@@ -7,6 +7,14 @@ export default defineConfig({
   server: {
     proxy: {
       '/health': 'http://localhost:8000',
+      '/auth': { target: 'http://localhost:8000' },
+      '/recipes': {
+        target: 'http://localhost:8000',
+        bypass(req) {
+          if (req.headers.accept?.includes('text/html')) return req.url
+        },
+      },
+      '/ingredients': { target: 'http://localhost:8000' },
     },
   },
 })
