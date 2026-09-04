@@ -23,6 +23,12 @@ class RecipeIngredientRead(BaseModel):
 
     model_config = {"from_attributes": True}
 
+class RecipeIngredientCreate(BaseModel):
+    ingredient_id: int
+    quantity: float
+    unit: str
+    notes: Optional[str] = None
+
 class RecipeCreate(BaseModel):
     title: str
     description: Optional[str] = None
@@ -31,6 +37,7 @@ class RecipeCreate(BaseModel):
     servings: int
     prep_minutes: int
     cook_minutes: int
+    ingredients: list[RecipeIngredientCreate] = []
 
 class RecipeRead(RecipeCreate):
     id: int

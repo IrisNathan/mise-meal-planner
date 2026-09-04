@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import RecipeRead, RecipeCreate, RecipeUpdate
-from app.models import Recipe, User
+from app.models import Recipe, RecipeIngredient, User
 from app.security import get_current_user
 
 router = APIRouter(
@@ -24,8 +24,14 @@ def get_recipe_by_id(id: int, db: Session = Depends(get_db), current_user: User 
 
 @router.post("", response_model=RecipeRead, status_code=status.HTTP_201_CREATED)
 def create_recipe(recipe_in: RecipeCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    db_recipe = Recipe(**recipe_in.model_dump(), owner_id=current_user.id)
+    recipe_data = recipe_in.model_dump(exclude={"ingredients"})
+    db_recipe = Recipe(**recipe_data, owner_id=current_user.id)
     db.add(db_recipe)
+    db.flush()
+
+    for ingredient_in in recipe_in.ingredients:
+        db.add(RecipeIngredient(recipe_id=db_recipe.id, **ingredient_in.model_dump()))
+
     db.commit()
     db.refresh(db_recipe)
 
