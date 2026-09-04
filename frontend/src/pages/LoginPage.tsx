@@ -5,23 +5,33 @@ import { api } from '../api/client'
 
 export default function LoginPage() {
     const navigate = useNavigate()
+    const [mode, setMode] = useState<'login' | 'register'>('login')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
 
-    async function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault()
+        setError('')
         try {
-            await api.auth.login({email, password})
+            if (mode === 'register') {
+                await api.auth.register({ email, password })
+            }
+            await api.auth.login({ email, password })
             navigate('/recipes')
         } catch {
-            setError('Invalid email or password')
+            setError(mode === 'login' ? 'Invalid email or password' : 'Could not create account')
         }
+    }
+
+    function toggleMode() {
+        setMode(mode === 'login' ? 'register' : 'login')
+        setError('')
     }
 
     return (
         <main>
-            <h1>Login</h1>
+            <h1>{mode === 'login' ? 'Login' : 'Sign up'}</h1>
             {error && <p style={{ color: 'red'}}>{error}</p>}
             <form onSubmit={handleSubmit}>
                 <div>
@@ -32,8 +42,11 @@ export default function LoginPage() {
                     <label htmlFor="password">Password</label>
                     <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
-                <button type="submit">Log in</button>
+                <button type="submit">{mode === 'login' ? 'Log in' : 'Sign up'}</button>
             </form>
+            <button type="button" onClick={toggleMode}>
+                {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Log in'}
+            </button>
         </main>
     )
 }
