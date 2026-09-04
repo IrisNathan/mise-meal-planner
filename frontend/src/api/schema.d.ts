@@ -146,10 +146,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Image */
+        post: operations["upload_image_uploads_images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_upload_image_uploads_images_post */
+        Body_upload_image_uploads_images_post: {
+            /** File */
+            file: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -194,6 +216,32 @@ export interface components {
             prep_minutes: number;
             /** Cook Minutes */
             cook_minutes: number;
+            /**
+             * Ingredients
+             * @default []
+             */
+            ingredients: components["schemas"]["RecipeIngredientCreate"][];
+        };
+        /** RecipeIngredientCreate */
+        RecipeIngredientCreate: {
+            /** Ingredient Id */
+            ingredient_id: number;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** RecipeIngredientRead */
+        RecipeIngredientRead: {
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+            /** Notes */
+            notes?: string | null;
+            ingredient: components["schemas"]["IngredientRead"];
         };
         /** RecipeRead */
         RecipeRead: {
@@ -211,6 +259,8 @@ export interface components {
             prep_minutes: number;
             /** Cook Minutes */
             cook_minutes: number;
+            /** Ingredients */
+            ingredients: components["schemas"]["RecipeIngredientRead"][];
             /** Id */
             id: number;
             /**
@@ -383,7 +433,9 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                access_token?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
@@ -394,6 +446,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecipeRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -440,7 +501,9 @@ export interface operations {
             path: {
                 id: number;
             };
-            cookie?: never;
+            cookie?: {
+                access_token?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
@@ -663,6 +726,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_image_uploads_images_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                access_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_image_uploads_images_post"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
