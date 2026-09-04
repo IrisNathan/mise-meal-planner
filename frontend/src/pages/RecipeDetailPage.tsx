@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized';
 
 export default function RecipeDetailPage() {
     const { id } = useParams()
@@ -9,8 +10,9 @@ export default function RecipeDetailPage() {
         queryKey: ['recipes', id],
         queryFn: () => api.recipes.get(Number(id)),
         enabled: !!id,
-        retry: false,
     })
+
+    useRedirectOnUnauthorized(error)
 
     if (isLoading) return <p>Loading...</p>
     if (error || !recipe) return <p>Recipe not found</p>

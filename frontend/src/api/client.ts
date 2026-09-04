@@ -7,13 +7,22 @@ export type UserCreate = components['schemas']['UserCreate']
 
 const BASE = ''
 
+export class ApiError extends Error {
+  status: number
+
+  constructor(status: number, statusText: string) {
+    super(`${status} ${statusText}`)
+    this.status = status
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   })
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  if (!res.ok) throw new ApiError(res.status, res.statusText)
   return res.json() as Promise<T>
 }
 
