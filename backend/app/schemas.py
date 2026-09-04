@@ -2,30 +2,6 @@ from pydantic import BaseModel
 from datetime import datetime
 from typing import Optional
 
-class RecipeCreate(BaseModel):
-    title: str
-    description: Optional[str] = None
-    image_url: Optional[str] = None
-    instructions: Optional[str] = None
-    servings: int
-    prep_minutes: int
-    cook_minutes: int   
-
-class RecipeRead(RecipeCreate):
-    id: int
-    created_at: datetime
-
-    model_config = {"from_attributes": True}
-
-class RecipeUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    image_url: Optional[str] = None
-    instructions: Optional[str] = None
-    servings: Optional[int] = None
-    prep_minutes: Optional[int] = None
-    cook_minutes: Optional[int] = None 
-
 class IngredientCreate(BaseModel):
     name: str
     default_unit: Optional[str] = None
@@ -38,6 +14,39 @@ class IngredientRead(IngredientCreate):
 class IngredientUpdate(BaseModel):
     name: Optional[str] = None
     default_unit: Optional[str] = None
+
+class RecipeIngredientRead(BaseModel):
+    quantity: float
+    unit: str
+    notes: Optional[str] = None
+    ingredient: IngredientRead
+
+    model_config = {"from_attributes": True}
+
+class RecipeCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    instructions: Optional[str] = None
+    servings: int
+    prep_minutes: int
+    cook_minutes: int
+
+class RecipeRead(RecipeCreate):
+    id: int
+    created_at: datetime
+    ingredients: list[RecipeIngredientRead]
+
+    model_config = {"from_attributes": True}
+
+class RecipeUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    instructions: Optional[str] = None
+    servings: Optional[int] = None
+    prep_minutes: Optional[int] = None
+    cook_minutes: Optional[int] = None
 
 class UserCreate(BaseModel):
     email: str
