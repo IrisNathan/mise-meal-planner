@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-from app.routers import auth, health, ingredients, recipes
+from app.routers import auth, health, ingredients, recipes, uploads
+from app.routers.uploads import UPLOAD_DIR
 
 app = FastAPI(title="Mise")
 
@@ -17,3 +19,6 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(recipes.router)
 app.include_router(ingredients.router)
+app.include_router(uploads.router)
+
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

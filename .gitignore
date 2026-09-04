@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 dist/
 .env
+backend/uploads/
 
 # Alembic
 # (versions/ is checked in, but nothing else to ignore here)
