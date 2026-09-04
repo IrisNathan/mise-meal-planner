@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.security import hash_password, verify_password, create_access_token
-from app.schemas import UserCreate, UserRead, Token
+from app.schemas import UserCreate, UserRead
 from app.models import User
 from app.database import get_db
+
+COOKIE_NAME = "access_token"
+COOKIE_MAX_AGE = 60 * 60 * 24  # 24 hours
 
 
 router = APIRouter(
@@ -24,14 +27,27 @@ def register_user(email_in: UserCreate, db: Session = Depends(get_db)):
 
     return db_user
 
-@router.post("/login", response_model=Token, status_code=status.HTTP_200_OK)
-def login_user(email_in: UserCreate, db: Session = Depends(get_db)):
-    user_email_lookup = db.execute(select(User).where(User.email == email_in.email)).scalar_one_or_none()
-    if not user_email_lookup or not verify_password(email_in.password, user_email_lookup.hashed_password):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid request")
+@router.post("/login", response_model=UserRead)
+def login_user(email_in: UserCreate, response: Response, db: Session = Depends(get_db)):
+    user = db.execute(select(User).where(User.email == email_in.email)).scalar_one_or_none()
+    if not user or not verify_password(email_in.password, user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-    token = create_access_token(user_email_lookup.id) 
-    return Token(access_token=token, token_type="bearer")
+    token = create_access_token(user.id)
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=COOKIE_MAX_AGE,
+    )
+    return user
+
+
+@router.post("/logout")
+def logout(response: Response):
+    response.delete_cookie(key=COOKIE_NAME)
+    return {"ok": True}
     
     
     
