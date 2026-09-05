@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from datetime import datetime
+from datetime import datetime, date as Date
 from typing import Optional
 
 class IngredientCreate(BaseModel):
@@ -70,5 +70,40 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
+class MealPlanCreate(BaseModel):
+    name: str
+    start_date: Date
+    end_date: Date
+
+class MealPlanEntryCreate(BaseModel):
+    recipe_id: int
+    date: Date
+    meal_type: str
+    servings_override: Optional[float] = None
+
+class MealPlanEntryRead(BaseModel):
+    id: int
+    date: Date
+    meal_type: str
+    servings_override: Optional[float] = None
+    recipe: RecipeRead
+
+    model_config = {"from_attributes": True}
+
+class MealPlanRead(MealPlanCreate):
+    id: int
+    entries: list[MealPlanEntryRead]
+
+    model_config = {"from_attributes": True}
+
+class MealPlanUpdate(BaseModel):
+    name: Optional[str] = None
+    start_date: Optional[Date] = None
+    end_date: Optional[Date] = None
+
+class MealPlanEntryUpdate(BaseModel):
+    date: Optional[Date] = None
+    meal_type: Optional[str] = None
+    servings_override: Optional[float] = None
 
 

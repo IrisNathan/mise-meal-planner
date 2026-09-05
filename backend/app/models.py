@@ -65,6 +65,8 @@ class MealPlan(Base):
     start_date: Mapped[date]
     end_date: Mapped[date]
 
+    entries: Mapped[list["MealPlanEntry"]] = relationship(back_populates="meal_plan", lazy="selectin", cascade="all, delete-orphan")
+
 class MealPlanEntry(Base):
     __tablename__ = "meal_plan_entries"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -74,3 +76,5 @@ class MealPlanEntry(Base):
     meal_type: Mapped[str]
     servings_override: Mapped[float | None]
 
+    meal_plan: Mapped["MealPlan"] = relationship(back_populates="entries")
+    recipe: Mapped["Recipe"] = relationship()
