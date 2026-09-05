@@ -29,6 +29,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+async function uploadFile<T>(path: string, file: File): Promise<T> {
+  const formData = new FormData()
+  formData.append('file', file)
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  })
+  if (!res.ok) throw new ApiError(res.status, res.statusText)
+  return res.json() as Promise<T>
+}
+
 export const api = {
   auth: {
     login: (body: UserCreate) =>
@@ -48,5 +60,8 @@ export const api = {
     list: () => request<Ingredient[]>('/ingredients'),
     create: (body: IngredientCreate) =>
       request<Ingredient>('/ingredients', { method: 'POST', body: JSON.stringify(body) }),
+  },
+  uploads: {
+    image: (file: File) => uploadFile<{ image_url: string }>('/uploads/images', file),
   },
 }

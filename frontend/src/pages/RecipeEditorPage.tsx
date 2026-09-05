@@ -17,6 +17,7 @@ type RecipeFormValues = {
     servings: number
     prep_minutes: number
     cook_minutes: number
+    imageFile?: FileList
     ingredients: IngredientRow[]
 }
 
@@ -64,9 +65,17 @@ export default function RecipeEditorPage() {
             await queryClient.invalidateQueries({ queryKey: ['ingredients'] })
         }
 
+        let imageUrl: string | null = null
+        const imageFile = data.imageFile?.[0]
+        if (imageFile) {
+            const uploaded = await api.uploads.image(imageFile)
+            imageUrl = uploaded.image_url
+        }
+
         const recipe = await api.recipes.create({
             title: data.title,
             description: data.description,
+            image_url: imageUrl,
             instructions: data.instructions,
             servings: data.servings,
             prep_minutes: data.prep_minutes,
@@ -119,6 +128,15 @@ export default function RecipeEditorPage() {
                         {...register('cook_minutes', { required: 'Cook time is required', valueAsNumber: true })}
                     />
                     {errors.cook_minutes && <p style={{ color: 'red' }}>{errors.cook_minutes.message}</p>}
+                </div>
+                <div>
+                    <label htmlFor="image">Recipe Photo</label>
+                    <input
+                        id="image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        {...register('imageFile')}
+                    />
                 </div>
 
                 <h2>Ingredients</h2>
