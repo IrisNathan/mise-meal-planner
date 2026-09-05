@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type RecipeIngredientCreate } from '../api/client'
 
@@ -22,6 +23,8 @@ type RecipeFormValues = {
 }
 
 export default function RecipeEditorPage() {
+    const { id } = useParams()
+    const isEditMode = !!id
     const navigate = useNavigate()
     const queryClient = useQueryClient()
 
@@ -30,11 +33,36 @@ export default function RecipeEditorPage() {
         queryFn: api.ingredients.list,
     })
 
-    const { register, control, handleSubmit, formState: { errors, isSubmitting } } = useForm<RecipeFormValues>({
+    const { data: existingRecipe } = useQuery({
+        queryKey: ['recipes', id],
+        queryFn: () => api.recipes.get(Number(id)),
+        enabled: isEditMode,
+    })
+
+    const { register, control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<RecipeFormValues>({
         defaultValues: { ingredients: [] },
     })
 
     const { fields, append, remove } = useFieldArray({ control, name: 'ingredients' })
+
+    useEffect(() => {
+        if (existingRecipe) {
+            reset({
+                title: existingRecipe.title,
+                description: existingRecipe.description ?? undefined,
+                instructions: existingRecipe.instructions ?? undefined,
+                servings: existingRecipe.servings,
+                prep_minutes: existingRecipe.prep_minutes,
+                cook_minutes: existingRecipe.cook_minutes,
+                ingredients: existingRecipe.ingredients.map(ri => ({
+                    ingredientName: ri.ingredient.name,
+                    quantity: ri.quantity,
+                    unit: ri.unit,
+                    notes: ri.notes ?? undefined,
+                })),
+            })
+        }
+    }, [existingRecipe, reset])
 
     async function onSubmit(data: RecipeFormValues) {
         const resolved = new Map<string, number>()
@@ -65,14 +93,14 @@ export default function RecipeEditorPage() {
             await queryClient.invalidateQueries({ queryKey: ['ingredients'] })
         }
 
-        let imageUrl: string | null = null
+        let imageUrl: string | null = existingRecipe?.image_url ?? null
         const imageFile = data.imageFile?.[0]
         if (imageFile) {
             const uploaded = await api.uploads.image(imageFile)
             imageUrl = uploaded.image_url
         }
 
-        const recipe = await api.recipes.create({
+        const payload = {
             title: data.title,
             description: data.description,
             image_url: imageUrl,
@@ -81,13 +109,18 @@ export default function RecipeEditorPage() {
             prep_minutes: data.prep_minutes,
             cook_minutes: data.cook_minutes,
             ingredients: resolvedIngredients,
-        })
+        }
+
+        const recipe = isEditMode
+            ? await api.recipes.update(Number(id), payload)
+            : await api.recipes.create(payload)
+
         navigate(`/recipes/${recipe.id}`)
     }
 
     return (
         <main>
-            <h1>New Recipe</h1>
+            <h1>{isEditMode ? 'Edit Recipe' : 'New Recipe'}</h1>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <div>
                     <label htmlFor="title">Title</label>
@@ -130,7 +163,15 @@ export default function RecipeEditorPage() {
                     {errors.cook_minutes && <p style={{ color: 'red' }}>{errors.cook_minutes.message}</p>}
                 </div>
                 <div>
-                    <label htmlFor="image">Recipe Photo</label>
+                    {isEditMode && existingRecipe?.image_url && (
+                        <p>
+                            Current photo:{' '}
+                            <img src={existingRecipe.image_url} alt="" style={{ maxWidth: 150 }} />
+                        </p>
+                    )}
+                    <label htmlFor="image">
+                        Recipe Photo{isEditMode ? ' (leave blank to keep current)' : ''}
+                    </label>
                     <input
                         id="image"
                         type="file"
@@ -178,7 +219,9 @@ export default function RecipeEditorPage() {
                 </button>
 
                 <div>
-                    <button type="submit" disabled={isSubmitting}>Create Recipe</button>
+                    <button type="submit" disabled={isSubmitting}>
+                        {isEditMode ? 'Save Changes' : 'Create Recipe'}
+                    </button>
                 </div>
             </form>
         </main>

@@ -2,6 +2,7 @@ import type { components } from './schema.d'
 
 export type Recipe = components['schemas']['RecipeRead']
 export type RecipeCreate = components['schemas']['RecipeCreate']
+export type RecipeUpdate = components['schemas']['RecipeUpdate']
 export type RecipeIngredientCreate = components['schemas']['RecipeIngredientCreate']
 export type Ingredient = components['schemas']['IngredientRead']
 export type IngredientCreate = components['schemas']['IngredientCreate']
@@ -54,6 +55,8 @@ export const api = {
     get: (id: number) => request<Recipe>(`/recipes/${id}`),
     create: (body: RecipeCreate) =>
       request<Recipe>('/recipes', { method: 'POST', body: JSON.stringify(body) }),
+    update: (id: number, body: RecipeUpdate) =>
+      request<Recipe>(`/recipes/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
     delete: (id: number) => request<void>(`/recipes/${id}`, { method: 'DELETE' }),
   },
   ingredients: {

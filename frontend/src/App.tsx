@@ -14,6 +14,7 @@ function App() {
       <Route element={<ProtectedLayout />}>
         <Route path="/recipes" element={<RecipePage />} />
         <Route path="/recipes/new" element={<RecipeEditorPage />} />
+        <Route path="/recipes/:id/edit" element={<RecipeEditorPage />} />
         <Route path="/recipes/:id" element={<RecipeDetailPage />} />
       </Route>
     </Routes>

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized';
 
@@ -20,6 +20,7 @@ export default function RecipeDetailPage() {
     return (
         <main>
             <h1>{recipe.title}</h1>
+            <Link to={`/recipes/${recipe.id}/edit`}>Edit</Link>
             {recipe.image_url && <img src={recipe.image_url} alt={recipe.title} />}
             {recipe.description && <p>{recipe.description}</p>}
             <p>Servings: {recipe.servings}</p>

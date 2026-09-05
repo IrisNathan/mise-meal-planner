@@ -285,6 +285,8 @@ export interface components {
             prep_minutes?: number | null;
             /** Cook Minutes */
             cook_minutes?: number | null;
+            /** Ingredients */
+            ingredients?: components["schemas"]["RecipeIngredientCreate"][] | null;
         };
         /** UserCreate */
         UserCreate: {
