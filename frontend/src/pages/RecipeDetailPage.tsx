@@ -25,6 +25,19 @@ export default function RecipeDetailPage() {
             <p>Servings: {recipe.servings}</p>
             <p>Prep: {recipe.prep_minutes} min | Cook: {recipe.cook_minutes} min</p>
             {recipe.instructions && <p>{recipe.instructions}</p>}
+            {recipe.ingredients.length > 0 && (
+                <>
+                    <h2>Ingredients</h2>
+                    <ul>
+                        {recipe.ingredients.map((ri, index) => (
+                            <li key={index}>
+                                {ri.quantity} {ri.unit} {ri.ingredient.name}
+                                {ri.notes && ` (${ri.notes})`}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
         </main>
     )
 }

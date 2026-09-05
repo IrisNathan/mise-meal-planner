@@ -1,13 +1,78 @@
-import { useForm } from 'react-hook-form'
+import { useForm, useFieldArray } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { api, type RecipeCreate } from '../api/client'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, type RecipeIngredientCreate } from '../api/client'
+
+type IngredientRow = {
+    ingredientName: string
+    quantity: number
+    unit: string
+    notes?: string
+}
+
+type RecipeFormValues = {
+    title: string
+    description?: string
+    instructions?: string
+    servings: number
+    prep_minutes: number
+    cook_minutes: number
+    ingredients: IngredientRow[]
+}
 
 export default function RecipeEditorPage() {
     const navigate = useNavigate()
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RecipeCreate>()
+    const queryClient = useQueryClient()
 
-    async function onSubmit(data: RecipeCreate) {
-        const recipe = await api.recipes.create(data)
+    const { data: ingredients } = useQuery({
+        queryKey: ['ingredients'],
+        queryFn: api.ingredients.list,
+    })
+
+    const { register, control, handleSubmit, formState: { errors, isSubmitting } } = useForm<RecipeFormValues>({
+        defaultValues: { ingredients: [] },
+    })
+
+    const { fields, append, remove } = useFieldArray({ control, name: 'ingredients' })
+
+    async function onSubmit(data: RecipeFormValues) {
+        const resolved = new Map<string, number>()
+        for (const ing of ingredients ?? []) {
+            resolved.set(ing.name.toLowerCase(), ing.id)
+        }
+
+        let createdNewIngredient = false
+        const resolvedIngredients: RecipeIngredientCreate[] = []
+        for (const row of data.ingredients) {
+            const key = row.ingredientName.trim().toLowerCase()
+            let ingredientId = resolved.get(key)
+            if (ingredientId === undefined) {
+                const created = await api.ingredients.create({ name: row.ingredientName.trim() })
+                ingredientId = created.id
+                resolved.set(key, ingredientId)
+                createdNewIngredient = true
+            }
+            resolvedIngredients.push({
+                ingredient_id: ingredientId,
+                quantity: row.quantity,
+                unit: row.unit,
+                notes: row.notes || null,
+            })
+        }
+
+        if (createdNewIngredient) {
+            await queryClient.invalidateQueries({ queryKey: ['ingredients'] })
+        }
+
+        const recipe = await api.recipes.create({
+            title: data.title,
+            description: data.description,
+            instructions: data.instructions,
+            servings: data.servings,
+            prep_minutes: data.prep_minutes,
+            cook_minutes: data.cook_minutes,
+            ingredients: resolvedIngredients,
+        })
         navigate(`/recipes/${recipe.id}`)
     }
 
@@ -55,7 +120,48 @@ export default function RecipeEditorPage() {
                     />
                     {errors.cook_minutes && <p style={{ color: 'red' }}>{errors.cook_minutes.message}</p>}
                 </div>
-                <button type="submit" disabled={isSubmitting}>Create Recipe</button>
+
+                <h2>Ingredients</h2>
+                <datalist id="ingredient-options">
+                    {(ingredients ?? []).map(ing => <option key={ing.id} value={ing.name} />)}
+                </datalist>
+                {fields.map((field, index) => (
+                    <div key={field.id}>
+                        <input
+                            list="ingredient-options"
+                            placeholder="Ingredient"
+                            {...register(`ingredients.${index}.ingredientName`, { required: 'Required' })}
+                        />
+                        <input
+                            type="number"
+                            step="any"
+                            placeholder="Qty"
+                            {...register(`ingredients.${index}.quantity`, { required: true, valueAsNumber: true })}
+                        />
+                        <input
+                            placeholder="Unit"
+                            {...register(`ingredients.${index}.unit`, { required: true })}
+                        />
+                        <input
+                            placeholder="Notes (optional)"
+                            {...register(`ingredients.${index}.notes`)}
+                        />
+                        <button type="button" onClick={() => remove(index)}>Remove</button>
+                        {errors.ingredients?.[index]?.ingredientName && (
+                            <p style={{ color: 'red' }}>{errors.ingredients[index]?.ingredientName?.message}</p>
+                        )}
+                    </div>
+                ))}
+                <button
+                    type="button"
+                    onClick={() => append({ ingredientName: '', quantity: 1, unit: '', notes: '' })}
+                >
+                    Add Ingredient
+                </button>
+
+                <div>
+                    <button type="submit" disabled={isSubmitting}>Create Recipe</button>
+                </div>
             </form>
         </main>
     )
