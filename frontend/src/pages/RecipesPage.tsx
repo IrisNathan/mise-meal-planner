@@ -17,6 +17,7 @@ export default function RecipePage() {
     return (
         <main>
             <h1>Recipes</h1>
+            <Link to="/recipes/new">New Recipe</Link>
             {(recipes ?? []).map(recipe => (
                 <div key={recipe.id}>
                     <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
