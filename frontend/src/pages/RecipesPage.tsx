@@ -34,7 +34,7 @@ export default function RecipePage() {
     })
 
     if (isLoading) return <p>Loading...</p>
-    if (error) return <p>Something went wrong</p>
+    if (error && !recipes) return <p>Something went wrong</p>
 
     return (
         <main>

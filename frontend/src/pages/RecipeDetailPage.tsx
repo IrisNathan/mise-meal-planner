@@ -15,7 +15,7 @@ export default function RecipeDetailPage() {
     useRedirectOnUnauthorized(error)
 
     if (isLoading) return <p>Loading...</p>
-    if (error || !recipe) return <p>Recipe not found</p>
+    if (!recipe) return <p>Recipe not found</p>
 
     return (
         <main>
