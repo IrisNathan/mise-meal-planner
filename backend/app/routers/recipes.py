@@ -56,8 +56,16 @@ def update_recipe(id: int, recipe_in: RecipeUpdate, db: Session = Depends(get_db
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
     if recipe.owner_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
-    for key, value in recipe_in.model_dump(exclude_unset=True).items():
+
+    update_data = recipe_in.model_dump(exclude_unset=True, exclude={"ingredients"})
+    for key, value in update_data.items():
         setattr(recipe, key, value)
+
+    if recipe_in.ingredients is not None:
+        db.query(RecipeIngredient).filter(RecipeIngredient.recipe_id == recipe.id).delete()
+        for ingredient_in in recipe_in.ingredients:
+            db.add(RecipeIngredient(recipe_id=recipe.id, **ingredient_in.model_dump()))
+
     db.commit()
     db.refresh(recipe)
     return recipe

@@ -54,6 +54,7 @@ class RecipeUpdate(BaseModel):
     servings: Optional[int] = None
     prep_minutes: Optional[int] = None
     cook_minutes: Optional[int] = None
+    ingredients: Optional[list[RecipeIngredientCreate]] = None
 
 class UserCreate(BaseModel):
     email: str
