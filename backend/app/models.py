@@ -24,7 +24,7 @@ class Recipe(Base):
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
 
     ingredients: Mapped[list["RecipeIngredient"]] = relationship(
-        back_populates="recipe", lazy="selectin"
+        back_populates="recipe", lazy="selectin", cascade="all, delete-orphan"
     )
 
 class Ingredient(Base):
