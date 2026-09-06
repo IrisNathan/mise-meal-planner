@@ -20,3 +20,7 @@ frontend/dist/
 # IDE
 .vscode/
 *.idea
+
+# Local tutoring context, not part of the shared repo
+CLAUDE.md
+LESSON_PLAN.md
