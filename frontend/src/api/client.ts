@@ -8,6 +8,12 @@ export type Ingredient = components['schemas']['IngredientRead']
 export type IngredientCreate = components['schemas']['IngredientCreate']
 export type User = components['schemas']['UserRead']
 export type UserCreate = components['schemas']['UserCreate']
+export type MealPlan = components['schemas']['MealPlanRead']
+export type MealPlanCreate = components['schemas']['MealPlanCreate']
+export type MealPlanUpdate = components['schemas']['MealPlanUpdate']
+export type MealPlanEntry = components['schemas']['MealPlanEntryRead']
+export type MealPlanEntryCreate = components['schemas']['MealPlanEntryCreate']
+export type MealPlanEntryUpdate = components['schemas']['MealPlanEntryUpdate']
 
 const BASE = ''
 
@@ -66,5 +72,22 @@ export const api = {
   },
   uploads: {
     image: (file: File) => uploadFile<{ image_url: string }>('/uploads/images', file),
+  },
+  mealPlans: {
+    list: () => request<MealPlan[]>('/meal-plans'),
+    get: (id: number) => request<MealPlan>(`/meal-plans/${id}`),
+    create: (body: MealPlanCreate) =>
+      request<MealPlan>('/meal-plans', { method: 'POST', body: JSON.stringify(body) }),
+    update: (id: number, body: MealPlanUpdate) =>
+      request<MealPlan>(`/meal-plans/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    delete: (id: number) => request<void>(`/meal-plans/${id}`, { method: 'DELETE' }),
+    entries: {
+      create: (planId: number, body: MealPlanEntryCreate) =>
+        request<MealPlanEntry>(`/meal-plans/${planId}/entries`, { method: 'POST', body: JSON.stringify(body) }),
+      update: (entryId: number, body: MealPlanEntryUpdate) =>
+        request<MealPlanEntry>(`/meal-plans/entries/${entryId}`, { method: 'PUT', body: JSON.stringify(body) }),
+      delete: (entryId: number) =>
+        request<void>(`/meal-plans/entries/${entryId}`, { method: 'DELETE' }),
+    },
   },
 }

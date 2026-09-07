@@ -16,7 +16,12 @@ export default function ProtectedLayout() {
         <div>
             <header style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem' }}>
                 <nav>
-                    <Link to="/recipes">Recipes</Link>
+                    <div>
+                        <Link to="/recipes">Recipes</Link>
+                    </div>
+                    <div>
+                        <Link to="/meal-plans">Meal Plans</Link>
+                    </div>
                 </nav>
                 <button type="button" onClick={handleLogout}>Log out</button>
             </header>

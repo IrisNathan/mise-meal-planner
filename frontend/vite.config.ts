@@ -16,6 +16,7 @@ export default defineConfig({
       },
       '/ingredients': { target: 'http://localhost:8000' },
       '/uploads': { target: 'http://localhost:8000' },
+      '/meal-plans': { target: 'http://localhost:8000' },
     },
   },
 })
