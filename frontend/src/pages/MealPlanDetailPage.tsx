@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
-import { api, type Recipe } from '../api/client'
+import { api, type MealPlanEntry, type Recipe } from '../api/client'
 import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized'
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'] as const
@@ -23,10 +23,10 @@ function DraggableRecipe({ recipe }: { recipe: Recipe }) {
         id: `recipe|${recipe.id}`,
     })
     const style = transform
-        ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`}
+        ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
         : undefined
 
-    return(
+    return (
         <div ref={setNodeRef} {...listeners} {...attributes} style={style}>
             {recipe.title}
         </div>
@@ -38,9 +38,41 @@ function DroppableCell({ date, mealType, children }: { date: string; mealType: s
         id: `cell|${date}|${mealType}`,
     })
 
-    return(
+    return (
         <div ref={setNodeRef} style={{ border: '1px solid #ccc', minHeight: 60, background: isOver ? '#eef' : undefined }}>
             {children}
+        </div>
+    )
+}
+
+function PlacedEntry({ entry, planKey }: { entry: MealPlanEntry; planKey: string }) {
+    const queryClient = useQueryClient()
+    const [servings, setServings] = useState(entry.servings_override ?? entry.recipe.servings)
+
+    const updateMutation = useMutation({
+        mutationFn: (value: number) =>
+            api.mealPlans.entries.update(entry.id, { servings_override: value }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['meal-plans', planKey] })
+        },
+    })
+
+    function handleBlur() {
+        const current = entry.servings_override ?? entry.recipe.servings
+        if (servings !== current) {
+            updateMutation.mutate(servings)
+        }
+    }
+    return (
+        <div>
+            {entry.recipe.title} - serves{''}
+            <input
+                type="number"
+                value={servings}
+                onChange={(e) => setServings(Number(e.target.value))}
+                onBlur={handleBlur}
+                style={{ width: '3rem' }}
+            />
         </div>
     )
 }
@@ -64,7 +96,7 @@ export default function MealPlanDetailPage() {
     useRedirectOnUnauthorized(error)
 
     const createEntryMutation = useMutation({
-        mutationFn: (body: {recipe_id: number; date: string; meal_type: string }) =>
+        mutationFn: (body: { recipe_id: number; date: string; meal_type: string }) =>
             api.mealPlans.entries.create(planId, body),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['meal-plans', id] })
@@ -119,7 +151,7 @@ export default function MealPlanDetailPage() {
                                             <td key={date}>
                                                 <DroppableCell date={date} mealType={mealType}>
                                                     {entries.map(entry => (
-                                                        <div key={entry.id}>{entry.recipe.title}</div>
+                                                        <PlacedEntry key={entry.id} entry={entry} planKey={id ?? ''} />
                                                     ))}
                                                 </DroppableCell>
                                             </td>
