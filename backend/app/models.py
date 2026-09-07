@@ -55,7 +55,7 @@ class RecipeIngredient(Base):
     notes: Mapped[str | None]
 
     recipe: Mapped["Recipe"] = relationship(back_populates="ingredients")
-    ingredient: Mapped["Ingredient"] = relationship()
+    ingredient: Mapped["Ingredient"] = relationship(lazy="selectin")
 
 class MealPlan(Base):
     __tablename__ = "meal_plans"
@@ -77,4 +77,4 @@ class MealPlanEntry(Base):
     servings_override: Mapped[float | None]
 
     meal_plan: Mapped["MealPlan"] = relationship(back_populates="entries")
-    recipe: Mapped["Recipe"] = relationship()
+    recipe: Mapped["Recipe"] = relationship(lazy="selectin")
