@@ -106,4 +106,9 @@ class MealPlanEntryUpdate(BaseModel):
     meal_type: Optional[str] = None
     servings_override: Optional[float] = None
 
+class ShoppingListItem(BaseModel):
+    ingredient_name: str
+    unit: str
+    quantity: float
 
+    model_config = {"from_attributes": True}

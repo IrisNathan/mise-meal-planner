@@ -2,9 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas import ( MealPlanRead, MealPlanCreate, MealPlanUpdate, MealPlanEntryRead, MealPlanEntryCreate, MealPlanEntryUpdate)
+from app.schemas import ( MealPlanRead, MealPlanCreate, MealPlanUpdate, MealPlanEntryRead, MealPlanEntryCreate, MealPlanEntryUpdate, ShoppingListItem)
 from app.models import MealPlan, MealPlanEntry, User
 from app.security import get_current_user
+from app.shopping_list import build_shopping_list
 
 router = APIRouter(prefix="/meal-plans")
 
@@ -18,6 +19,13 @@ def get_meal_plan_by_id(id: int, db: Session = Depends(get_db), current_user: Us
     if not plan or plan.owner_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meal plan not found")
     return plan
+
+@router.get("/{id}/shopping-list", response_model=list[ShoppingListItem])
+def get_shopping_list(id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    plan = db.get(MealPlan, id)
+    if not plan or plan.owner_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meal plan not found")
+    return build_shopping_list(plan)
 
 @router.post("", response_model=MealPlanRead, status_code=status.HTTP_201_CREATED)
 def create_meal_plan(plan_in: MealPlanCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
