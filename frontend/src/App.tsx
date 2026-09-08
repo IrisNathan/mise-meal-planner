@@ -6,6 +6,7 @@ import RecipeEditorPage from './pages/RecipeEditorPage'
 import ProtectedLayout from './components/ProtectedLayout'
 import MealPlansPage from './pages/MealPlansPage'
 import MealPlanDetailPage from './pages/MealPlanDetailPage'
+import ShoppingListPage from './pages/ShoppingListPage'
 
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path="/recipes/:id" element={<RecipeDetailPage />} />
         <Route path="/meal-plans" element={<MealPlansPage />} />
         <Route path="/meal-plans/:id" element={<MealPlanDetailPage />} />
+        <Route path="/meal-plans/:id/shopping-list" element={<ShoppingListPage />} />
       </Route>
     </Routes>
   )

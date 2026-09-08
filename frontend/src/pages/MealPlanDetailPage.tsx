@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
 import { api, type MealPlanEntry, type Recipe, ApiError } from '../api/client'
@@ -126,6 +126,7 @@ export default function MealPlanDetailPage() {
     return (
         <main>
             <h1>{plan.name}</h1>
+            <Link to={`/meal-plans/${plan.id}/shopping-list`}>Shopping List</Link>
             <DndContext onDragEnd={handleDragEnd}>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                     <aside>

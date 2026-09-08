@@ -14,6 +14,7 @@ export type MealPlanUpdate = components['schemas']['MealPlanUpdate']
 export type MealPlanEntry = components['schemas']['MealPlanEntryRead']
 export type MealPlanEntryCreate = components['schemas']['MealPlanEntryCreate']
 export type MealPlanEntryUpdate = components['schemas']['MealPlanEntryUpdate']
+export type ShoppingListItem = components['schemas']['ShoppingListItem']
 
 const BASE = ''
 
@@ -81,6 +82,8 @@ export const api = {
     update: (id: number, body: MealPlanUpdate) =>
       request<MealPlan>(`/meal-plans/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
     delete: (id: number) => request<void>(`/meal-plans/${id}`, { method: 'DELETE' }),
+    shoppingList: (id: number) =>
+      request<ShoppingListItem[]>(`/meal-plans/${id}/shopping-list`),
     entries: {
       create: (planId: number, body: MealPlanEntryCreate) =>
         request<MealPlanEntry>(`/meal-plans/${planId}/entries`, { method: 'POST', body: JSON.stringify(body) }),
