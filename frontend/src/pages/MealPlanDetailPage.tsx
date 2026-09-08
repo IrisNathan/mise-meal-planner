@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
-import { api, type MealPlanEntry, type Recipe } from '../api/client'
+import { api, type MealPlanEntry, type Recipe, ApiError } from '../api/client'
 import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized'
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'] as const
@@ -119,6 +119,8 @@ export default function MealPlanDetailPage() {
     }
 
     if (isLoading) return <p>Loading...</p>
+    if (error instanceof ApiError && error.status === 404) return <p>Meal plan not found</p>
+    if (error) return <p>Something went wrong</p>
     if (!plan) return <p>Meal plan not found</p>
 
     return (
