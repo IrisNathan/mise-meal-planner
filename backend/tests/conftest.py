@@ -8,6 +8,7 @@ from sqlalchemy import text
 from app.database import Base, get_db
 from app.main import app
 from app.models import User
+from app.security import get_current_user, hash_password
 
 TEST_DATABASE_URL = "postgresql://mise:mise@localhost:5432/mise_test"
 
@@ -22,8 +23,15 @@ def override_get_db():
     finally:
         db.close()
 
+def override_get_current_user():
+    db = TestingSessionLocal()
+    try:
+        return db.query(User).filter(User.email == "test@example.com").first()
+    finally:
+        db.close()
 
 app.dependency_overrides[get_db] = override_get_db
+app.dependency_overrides[get_current_user] = override_get_current_user
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -49,7 +57,7 @@ def clean_tables():
 def seed_user():
     db = TestingSessionLocal()
     try:
-        user = User(email="test@example.com", hashed_password="placeholder")
+        user = User(email="test@example.com", hashed_password=hash_password("testpass123"))
         db.add(user)
         db.commit()
     finally:
