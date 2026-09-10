@@ -1,9 +1,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
-
-from sqlalchemy import text
 
 from app.database import Base, get_db
 from app.main import app

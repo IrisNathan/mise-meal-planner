@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from app.database import get_db
-from app.schemas import RecipeRead, RecipeCreate, RecipeUpdate
 from app.models import Recipe, RecipeIngredient, User
+from app.schemas import RecipeCreate, RecipeRead, RecipeUpdate
 from app.security import get_current_user
 
 router = APIRouter(
@@ -23,7 +24,9 @@ def get_recipe_by_id(id: int, db: Session = Depends(get_db), current_user: User 
     return recipe
 
 @router.post("", response_model=RecipeRead, status_code=status.HTTP_201_CREATED)
-def create_recipe(recipe_in: RecipeCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_recipe(
+    recipe_in: RecipeCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     recipe_data = recipe_in.model_dump(exclude={"ingredients"})
     db_recipe = Recipe(**recipe_data, owner_id=current_user.id)
     db.add(db_recipe)
@@ -50,7 +53,9 @@ def delete_recipe_by_id(id: int, db: Session = Depends(get_db), current_user: Us
     return {"ok": True}
 
 @router.put("/{id}", response_model=RecipeRead)
-def update_recipe(id: int, recipe_in: RecipeUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def update_recipe(
+    id: int, recipe_in: RecipeUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     recipe = db.get(Recipe, id)
     if not recipe:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")

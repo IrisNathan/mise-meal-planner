@@ -1,10 +1,12 @@
+from datetime import date as Date
+from datetime import datetime
+
 from pydantic import BaseModel
-from datetime import datetime, date as Date
-from typing import Optional
+
 
 class IngredientCreate(BaseModel):
     name: str
-    default_unit: Optional[str] = None
+    default_unit: str | None = None
 
 class IngredientRead(IngredientCreate):
     id: int
@@ -12,13 +14,13 @@ class IngredientRead(IngredientCreate):
     model_config = {"from_attributes": True}
 
 class IngredientUpdate(BaseModel):
-    name: Optional[str] = None
-    default_unit: Optional[str] = None
+    name: str | None = None
+    default_unit: str | None = None
 
 class RecipeIngredientRead(BaseModel):
     quantity: float
     unit: str
-    notes: Optional[str] = None
+    notes: str | None = None
     ingredient: IngredientRead
 
     model_config = {"from_attributes": True}
@@ -27,13 +29,13 @@ class RecipeIngredientCreate(BaseModel):
     ingredient_id: int
     quantity: float
     unit: str
-    notes: Optional[str] = None
+    notes: str | None = None
 
 class RecipeCreate(BaseModel):
     title: str
-    description: Optional[str] = None
-    image_url: Optional[str] = None
-    instructions: Optional[str] = None
+    description: str | None = None
+    image_url: str | None = None
+    instructions: str | None = None
     servings: int
     prep_minutes: int
     cook_minutes: int
@@ -47,14 +49,14 @@ class RecipeRead(RecipeCreate):
     model_config = {"from_attributes": True}
 
 class RecipeUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    image_url: Optional[str] = None
-    instructions: Optional[str] = None
-    servings: Optional[int] = None
-    prep_minutes: Optional[int] = None
-    cook_minutes: Optional[int] = None
-    ingredients: Optional[list[RecipeIngredientCreate]] = None
+    title: str | None = None
+    description: str | None = None
+    image_url: str | None = None
+    instructions: str | None = None
+    servings: int | None = None
+    prep_minutes: int | None = None
+    cook_minutes: int | None = None
+    ingredients: list[RecipeIngredientCreate] | None = None
 
 class UserCreate(BaseModel):
     email: str
@@ -79,13 +81,13 @@ class MealPlanEntryCreate(BaseModel):
     recipe_id: int
     date: Date
     meal_type: str
-    servings_override: Optional[float] = None
+    servings_override: float | None = None
 
 class MealPlanEntryRead(BaseModel):
     id: int
     date: Date
     meal_type: str
-    servings_override: Optional[float] = None
+    servings_override: float | None = None
     recipe: RecipeRead
 
     model_config = {"from_attributes": True}
@@ -97,14 +99,14 @@ class MealPlanRead(MealPlanCreate):
     model_config = {"from_attributes": True}
 
 class MealPlanUpdate(BaseModel):
-    name: Optional[str] = None
-    start_date: Optional[Date] = None
-    end_date: Optional[Date] = None
+    name: str | None = None
+    start_date: Date | None = None
+    end_date: Date | None = None
 
 class MealPlanEntryUpdate(BaseModel):
-    date: Optional[Date] = None
-    meal_type: Optional[str] = None
-    servings_override: Optional[float] = None
+    date: Date | None = None
+    meal_type: str | None = None
+    servings_override: float | None = None
 
 class ShoppingListItem(BaseModel):
     ingredient_name: str

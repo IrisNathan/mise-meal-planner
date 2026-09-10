@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.security import hash_password, verify_password, create_access_token
-from app.schemas import UserCreate, UserRead
-from app.models import User
+
 from app.database import get_db
+from app.models import User
+from app.schemas import UserCreate, UserRead
+from app.security import create_access_token, hash_password, verify_password
 
 COOKIE_NAME = "access_token"
 COOKIE_MAX_AGE = 60 * 60 * 24  # 24 hours

@@ -1,9 +1,11 @@
+from datetime import UTC, datetime, timedelta
+
 import bcrypt
-from datetime import datetime, timedelta, timezone
 from fastapi import Cookie, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from app.database import get_db
 from jose import JWTError, jwt
+from sqlalchemy.orm import Session
+
+from app.database import get_db
 
 SECRET_KEY = "change-me-before-production"
 ALGORITHM = "HS256"
@@ -19,7 +21,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(user_id: int) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     payload = {"sub": str(user_id), "exp": expire}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 

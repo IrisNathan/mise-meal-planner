@@ -1,14 +1,17 @@
-from app.database import Base
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from datetime import UTC, date, datetime
+
 from sqlalchemy import ForeignKey
-from datetime import datetime, date, timezone
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
+
 
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(unique=True)
     hashed_password: Mapped[str]
-    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 
 class Recipe(Base):
     __tablename__ = "recipes"
@@ -21,7 +24,7 @@ class Recipe(Base):
     servings: Mapped[int]
     prep_minutes: Mapped[int]
     cook_minutes: Mapped[int]
-    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 
     ingredients: Mapped[list["RecipeIngredient"]] = relationship(
         back_populates="recipe", lazy="selectin", cascade="all, delete-orphan"
@@ -65,7 +68,9 @@ class MealPlan(Base):
     start_date: Mapped[date]
     end_date: Mapped[date]
 
-    entries: Mapped[list["MealPlanEntry"]] = relationship(back_populates="meal_plan", lazy="selectin", cascade="all, delete-orphan")
+    entries: Mapped[list["MealPlanEntry"]] = relationship(
+        back_populates="meal_plan", lazy="selectin", cascade="all, delete-orphan"
+    )
 
 class MealPlanEntry(Base):
     __tablename__ = "meal_plan_entries"

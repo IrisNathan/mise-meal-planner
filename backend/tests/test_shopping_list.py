@@ -1,5 +1,7 @@
 from dataclasses import dataclass
+
 from app.shopping_list import build_shopping_list, humanize
+
 
 @dataclass
 class FakeIngredient:

@@ -1,6 +1,17 @@
 from datetime import date
+
 from app.database import SessionLocal
-from app.models import Ingredient, MealPlan, MealPlanEntry, Recipe, RecipeIngredient, Tag, RecipeTag, User
+from app.models import (
+    Ingredient,
+    MealPlan,
+    MealPlanEntry,
+    Recipe,
+    RecipeIngredient,
+    RecipeTag,
+    Tag,
+    User,
+)
+
 
 def seed():
     db = SessionLocal()
@@ -77,11 +88,15 @@ def seed():
             RecipeIngredient(recipe_id=pasta.id, ingredient_id=ingredients["olive oil"].id, quantity=3, unit="tbsp"),
             RecipeIngredient(recipe_id=pasta.id, ingredient_id=ingredients["salt"].id, quantity=1, unit="tsp"),
 
-            RecipeIngredient(recipe_id=chicken.id, ingredient_id=ingredients["chicken breast"].id, quantity=500, unit="g"),
+            RecipeIngredient(
+                recipe_id=chicken.id, ingredient_id=ingredients["chicken breast"].id, quantity=500, unit="g"
+            ),
             RecipeIngredient(recipe_id=chicken.id, ingredient_id=ingredients["butter"].id, quantity=3, unit="tbsp"),
             RecipeIngredient(recipe_id=chicken.id, ingredient_id=ingredients["garlic"].id, quantity=4, unit="cloves"),
             RecipeIngredient(recipe_id=chicken.id, ingredient_id=ingredients["salt"].id, quantity=1, unit="tsp"),
-            RecipeIngredient(recipe_id=chicken.id, ingredient_id=ingredients["black pepper"].id, quantity=0.5, unit="tsp"),
+            RecipeIngredient(
+                recipe_id=chicken.id, ingredient_id=ingredients["black pepper"].id, quantity=0.5, unit="tsp"
+            ),
 
             RecipeIngredient(recipe_id=cake.id, ingredient_id=ingredients["flour"].id, quantity=2, unit="cups"),
             RecipeIngredient(recipe_id=cake.id, ingredient_id=ingredients["sugar"].id, quantity=1, unit="cups"),
@@ -109,9 +124,18 @@ def seed():
         db.flush()
 
         db.add_all([
-            MealPlanEntry(meal_plan_id=plan.id, recipe_id=pasta.id, date=date(2026, 9, 1), meal_type="dinner", servings_override=None),
-            MealPlanEntry(meal_plan_id=plan.id, recipe_id=chicken.id, date=date(2026, 9, 3), meal_type="dinner", servings_override=4.0),
-            MealPlanEntry(meal_plan_id=plan.id, recipe_id=cake.id, date=date(2026, 9, 6), meal_type="breakfast", servings_override=None),
+            MealPlanEntry(
+                meal_plan_id=plan.id, recipe_id=pasta.id, date=date(2026, 9, 1),
+                meal_type="dinner", servings_override=None,
+            ),
+            MealPlanEntry(
+                meal_plan_id=plan.id, recipe_id=chicken.id, date=date(2026, 9, 3),
+                meal_type="dinner", servings_override=4.0,
+            ),
+            MealPlanEntry(
+                meal_plan_id=plan.id, recipe_id=cake.id, date=date(2026, 9, 6),
+                meal_type="breakfast", servings_override=None,
+            ),
         ])
 
         db.commit()

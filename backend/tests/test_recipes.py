@@ -1,4 +1,5 @@
 from httpx import AsyncClient
+
 from app.schemas import RecipeRead
 
 
@@ -64,7 +65,7 @@ async def test_update_recipe_replaces_ingredients(client: AsyncClient):
     assert recipe.ingredients[0].ingredient.id == new_ingredient["id"]
 
 async def test_get_recipe_by_id_not_found(client: AsyncClient):
-    response = await client.get(f"/recipes/9999")
+    response = await client.get("/recipes/9999")
     assert response.status_code == 404
 
 

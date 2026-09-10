@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.routers import auth, health, ingredients, recipes, uploads, meal_plans
+from app.routers import auth, health, ingredients, meal_plans, recipes, uploads
 from app.routers.uploads import UPLOAD_DIR
 
 app = FastAPI(title="Mise")

@@ -1,5 +1,7 @@
 from httpx import AsyncClient
+
 from app.schemas import UserRead
+
 
 async def test_register_create_user(client: AsyncClient):
     response = await client.post("/auth/register", json={

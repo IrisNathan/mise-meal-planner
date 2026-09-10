@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from app.database import get_db
-from app.schemas import IngredientRead, IngredientCreate, IngredientUpdate
 from app.models import Ingredient
+from app.schemas import IngredientCreate, IngredientRead, IngredientUpdate
 
 router = APIRouter(
     prefix="/ingredients"
