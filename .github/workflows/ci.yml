@@ -36,6 +36,8 @@ jobs:
         run: uv run --extra dev ruff check .
       - name: Test
         run: uv run --extra dev pytest -v
+        env:
+          SECRET_KEY: ci-test-secret-key-not-for-production-use
 
   frontend:
     runs-on: ubuntu-latest
