@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function LoginPage() {
     const navigate = useNavigate()
@@ -30,23 +33,31 @@ export default function LoginPage() {
     }
 
     return (
-        <main>
-            <h1>{mode === 'login' ? 'Login' : 'Sign up'}</h1>
-            {error && <p style={{ color: 'red'}}>{error}</p>}
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="email">Email</label>
-                    <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-                <div>
-                    <label htmlFor="password">Password</label>
-                    <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                </div>
-                <button type="submit">{mode === 'login' ? 'Log in' : 'Sign up'}</button>
-            </form>
-            <button type="button" onClick={toggleMode}>
-                {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Log in'}
-            </button>
+        <main className="min-h-screen flex items-center justify-center p-4">
+            <Card className="w-full max-w-sm">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                    <CardHeader>
+                        <CardTitle>{mode === 'login' ? 'Login' : 'Sign up'}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        {error && <p className="text-sm text-destructive">{error}</p>}
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="password">Password</Label>
+                            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-2">
+                        <Button type="submit" className="w-full">{mode === 'login' ? 'Log in' : 'Sign up'}</Button>
+                        <Button type="button" variant="link" onClick={toggleMode}>
+                            {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Log in'}
+                        </Button>
+                    </CardFooter>
+                </form>
+            </Card>
         </main>
     )
 }
