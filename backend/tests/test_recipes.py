@@ -1,4 +1,5 @@
 from httpx import AsyncClient
+from app.schemas import RecipeRead
 
 
 async def test_list_recipes_empty(client: AsyncClient):
@@ -16,8 +17,9 @@ async def test_create_recipe(client: AsyncClient):
     recipe_id = create.json()["id"]
     assert create.status_code == 201
     response = await client.get(f"/recipes/{recipe_id}") 
-    assert response.json()["title"] == "Tacos"
-    assert response.json()["id"] is not None
+    recipe = RecipeRead(**response.json())
+    assert recipe.title == "Tacos"
+    assert recipe.id is not None
 
 async def test_update_recipe_title(client: AsyncClient):
     create = await client.post("/recipes", json={
@@ -32,8 +34,9 @@ async def test_update_recipe_title(client: AsyncClient):
         "title": "Beef Tacos"
     })
     assert response.status_code == 200
-    assert response.json()["title"] == "Beef Tacos"
-    assert response.json()["servings"] == 4
+    recipe = RecipeRead(**response.json())
+    assert recipe.title == "Beef Tacos"
+    assert recipe.servings == 4
 
 async def test_update_recipe_not_found(client: AsyncClient):
     response = await client.put("/recipes/9999", json={"title": "Doesn't matter"})
@@ -56,9 +59,9 @@ async def test_update_recipe_replaces_ingredients(client: AsyncClient):
         "ingredients": [{"ingredient_id": new_ingredient["id"], "quantity": 2, "unit": "lb"}],
     })
     assert response.status_code == 200
-    ingredients = response.json()["ingredients"]
-    assert len(ingredients)
-    assert ingredients[0]["ingredient"]["id"] == new_ingredient["id"]
+    recipe = RecipeRead(**response.json())
+    assert len(recipe.ingredients) == 1
+    assert recipe.ingredients[0].ingredient.id == new_ingredient["id"]
 
 async def test_get_recipe_by_id_not_found(client: AsyncClient):
     response = await client.get(f"/recipes/9999")

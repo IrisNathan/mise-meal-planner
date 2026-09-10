@@ -1,4 +1,5 @@
 from httpx import AsyncClient
+from app.schemas import UserRead
 
 async def test_register_create_user(client: AsyncClient):
     response = await client.post("/auth/register", json={
@@ -7,8 +8,8 @@ async def test_register_create_user(client: AsyncClient):
     })
     assert response.status_code == 201
     body = response.json()
-    assert body["email"] == "newuser@example.com"
-    assert"password" not in body
+    assert "password" not in body
+    assert UserRead(**body).email == "newuser@example.com"
 
 async def test_register_duplicate_email_fails(client: AsyncClient):
     response = await client.post("/auth/register", json={
@@ -23,7 +24,7 @@ async def test_login_success_sets_cookie(client: AsyncClient):
         "password": "testpass123",
     })
     assert response.status_code == 200
-    assert response.json()["email"] == "test@example.com"
+    assert UserRead(**response.json()).email == "test@example.com"
     assert "access_token" in response.cookies
 
 async def test_login_wrong_password_fails(client: AsyncClient):
