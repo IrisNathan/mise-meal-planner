@@ -62,6 +62,13 @@ class UserCreate(BaseModel):
     email: str
     password: str  # plain text - only ever exists here in memory
 
+class PasswordResetRequest(BaseModel):
+    email: str
+
+class PasswordResetConfirm(BaseModel):
+    token: str
+    new_password: str
+
 class UserRead(BaseModel):
     id: int
     email: str
