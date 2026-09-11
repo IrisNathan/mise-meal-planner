@@ -4,6 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
 import { api, type MealPlanEntry, type Recipe, ApiError } from '../api/client'
 import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'] as const
 
@@ -27,7 +30,13 @@ function DraggableRecipe({ recipe }: { recipe: Recipe }) {
         : undefined
 
     return (
-        <div ref={setNodeRef} {...listeners} {...attributes} style={style}>
+        <div
+            ref={setNodeRef}
+            {...listeners}
+            {...attributes}
+            style={style}
+            className="cursor-grab rounded-md border bg-card px-3 py-2 text-sm shadow-xs active:cursor-grabbing"
+        >
             {recipe.title}
         </div>
     )
@@ -39,7 +48,10 @@ function DroppableCell({ date, mealType, children }: { date: string; mealType: s
     })
 
     return (
-        <div ref={setNodeRef} style={{ border: '1px solid #ccc', minHeight: 60, background: isOver ? '#eef' : undefined }}>
+        <div
+            ref={setNodeRef}
+            className={cn('min-h-[60px] rounded-sm border border-dashed p-1', isOver && 'border-primary bg-accent')}
+        >
             {children}
         </div>
     )
@@ -64,14 +76,14 @@ function PlacedEntry({ entry, planKey }: { entry: MealPlanEntry; planKey: string
         }
     }
     return (
-        <div>
-            {entry.recipe.title} - serves{''}
-            <input
+        <div className="flex items-center gap-1 rounded-sm bg-muted px-2 py-1 text-sm">
+            <span className="truncate">{entry.recipe.title} - serves</span>
+            <Input
                 type="number"
                 value={servings}
                 onChange={(e) => setServings(Number(e.target.value))}
                 onBlur={handleBlur}
-                style={{ width: '3rem' }}
+                className="h-6 w-12 px-1"
             />
         </div>
     )
@@ -118,44 +130,56 @@ export default function MealPlanDetailPage() {
         createEntryMutation.mutate({ recipe_id: recipeId, date, meal_type: mealType })
     }
 
-    if (isLoading) return <p>Loading...</p>
-    if (error instanceof ApiError && error.status === 404) return <p>Meal plan not found</p>
-    if (error) return <p>Something went wrong</p>
-    if (!plan) return <p>Meal plan not found</p>
+    if (isLoading) return <p className="p-6 text-sm text-muted-foreground">Loading...</p>
+    if (error instanceof ApiError && error.status === 404) return <p className="p-6 text-sm text-destructive">Meal plan not found</p>
+    if (error) return <p className="p-6 text-sm text-destructive">Something went wrong</p>
+    if (!plan) return <p className="p-6 text-sm text-destructive">Meal plan not found</p>
 
     return (
-        <main>
-            <h1>{plan.name}</h1>
-            <Link to={`/meal-plans/${plan.id}/shopping-list`}>Shopping List</Link>
+        <main className="p-6">
+            <div className="flex items-center justify-between mb-6">
+                <h1 className="text-2xl font-semibold">{plan.name}</h1>
+                <Button asChild variant="outline" size="sm">
+                    <Link to={`/meal-plans/${plan.id}/shopping-list`}>Shopping List</Link>
+                </Button>
+            </div>
             <DndContext onDragEnd={handleDragEnd}>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <aside>
-                        <h2>Recipes</h2>
-                        {(recipes ?? []).map(recipe => (
-                            <DraggableRecipe key={recipe.id} recipe={recipe} />
-                        ))}
+                <div className="flex gap-6">
+                    <aside className="w-48 shrink-0">
+                        <h2 className="text-sm font-semibold text-muted-foreground mb-2">Recipes</h2>
+                        <div className="grid gap-2">
+                            {(recipes ?? []).map(recipe => (
+                                <DraggableRecipe key={recipe.id} recipe={recipe} />
+                            ))}
+                        </div>
                     </aside>
-                    <table>
+                    <table className="w-full border-collapse text-sm">
                         <thead>
                             <tr>
-                                <th></th>
-                                {dates.map(date => <th key={date}>{date}</th>)}
+                                <th className="p-2"></th>
+                                {dates.map(date => (
+                                    <th key={date} className="p-2 text-left font-medium text-muted-foreground">
+                                        {date}
+                                    </th>
+                                ))}
                             </tr>
                         </thead>
                         <tbody>
                             {MEAL_TYPES.map(mealType => (
                                 <tr key={mealType}>
-                                    <td>{mealType}</td>
+                                    <td className="p-2 align-top font-medium capitalize text-muted-foreground">{mealType}</td>
                                     {dates.map(date => {
                                         const entries = plan.entries.filter(
                                             e => e.date === date && e.meal_type === mealType
                                         )
                                         return (
-                                            <td key={date}>
+                                            <td key={date} className="p-1 align-top">
                                                 <DroppableCell date={date} mealType={mealType}>
-                                                    {entries.map(entry => (
-                                                        <PlacedEntry key={entry.id} entry={entry} planKey={id ?? ''} />
-                                                    ))}
+                                                    <div className="grid gap-1">
+                                                        {entries.map(entry => (
+                                                            <PlacedEntry key={entry.id} entry={entry} planKey={id ?? ''} />
+                                                        ))}
+                                                    </div>
                                                 </DroppableCell>
                                             </td>
                                         )
