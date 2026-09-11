@@ -37,7 +37,7 @@ export default function LoginPage() {
             <Card className="w-full max-w-sm">
                 <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                     <CardHeader>
-                        <CardTitle>{mode === 'login' ? 'Login' : 'Sign up'}</CardTitle>
+                        <CardTitle className="text-center">{mode === 'login' ? 'Login' : 'Sign up'}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">
                         {error && <p className="text-sm text-destructive">{error}</p>}
