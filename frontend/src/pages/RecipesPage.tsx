@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api, type Recipe } from '../api/client'
 import { useRedirectOnUnauthorized } from '../hooks/useRedirectOnUnauthorized'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function RecipePage() {
     const queryClient = useQueryClient()
@@ -33,21 +35,50 @@ export default function RecipePage() {
         },
     })
 
-    if (isLoading) return <p>Loading...</p>
-    if (error && !recipes) return <p>Something went wrong</p>
+    if (isLoading) return <p className="p-6 text-sm text-muted-foreground">Loading...</p>
+    if (error && !recipes) return <p className="p-6 text-sm text-destructive">Something went wrong</p>
 
     return (
-        <main>
-            <h1>Recipes</h1>
-            <Link to="/recipes/new">New Recipe</Link>
-            {(recipes ?? []).map(recipe => (
-                <div key={recipe.id}>
-                    <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
-                    <button type="button" onClick={() => deleteMutation.mutate(recipe.id)}>
-                        Delete
-                    </button>
+        <main className="mx-auto max-w-5xl p-6">
+            <div className="flex items-center justify-between mb-6">
+                <h1 className="text-2xl font-semibold">Recipes</h1>
+                <Button asChild>
+                    <Link to="/recipes/new">New Recipe</Link>
+                </Button>
+            </div>
+            {(recipes ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">No recipes yet. Create your first one to get started.</p>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {(recipes ?? []).map(recipe => (
+                        <Card key={recipe.id}>
+                            <CardHeader>
+                                <CardTitle>
+                                    <Link to={`/recipes/${recipe.id}`} className="hover:underline">
+                                        {recipe.title}
+                                    </Link>
+                                </CardTitle>
+                                {recipe.description && <CardDescription>{recipe.description}</CardDescription>}
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-sm text-muted-foreground">
+                                    Serves {recipe.servings} · {recipe.prep_minutes + recipe.cook_minutes} min total
+                                </p>
+                            </CardContent>
+                            <CardFooter>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => deleteMutation.mutate(recipe.id)}
+                                >
+                                    Delete
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    ))}
                 </div>
-            ))}
+            )}
         </main>
     )
 }
