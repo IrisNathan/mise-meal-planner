@@ -3,6 +3,11 @@ import { useForm, useFieldArray } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type RecipeIngredientCreate } from '../api/client'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 
 type IngredientRow = {
     ingredientName: string
@@ -119,60 +124,66 @@ export default function RecipeEditorPage() {
     }
 
     return (
-        <main>
-            <h1>{isEditMode ? 'Edit Recipe' : 'New Recipe'}</h1>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <div>
-                    <label htmlFor="title">Title</label>
-                    <input id="title" {...register('title', { required: 'Title is required' })} />
-                    {errors.title && <p style={{ color: 'red' }}>{errors.title.message}</p>}
+        <main className="mx-auto max-w-2xl p-6">
+            <h1 className="text-2xl font-semibold mb-6">{isEditMode ? 'Edit Recipe' : 'New Recipe'}</h1>
+            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <Label htmlFor="title">Title</Label>
+                    <Input id="title" {...register('title', { required: 'Title is required' })} />
+                    {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
                 </div>
-                <div>
-                    <label htmlFor="description">Description</label>
-                    <input id="description" {...register('description')} />
+
+                <div className="grid gap-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Input id="description" {...register('description')} />
                 </div>
-                <div>
-                    <label htmlFor="instructions">Instructions</label>
-                    <textarea id="instructions" {...register('instructions')} />
+
+                <div className="grid gap-2">
+                    <Label htmlFor="instructions">Instructions</Label>
+                    <Textarea id="instructions" rows={5} {...register('instructions')} />
                 </div>
-                <div>
-                    <label htmlFor="servings">Servings</label>
-                    <input
-                        id="servings"
-                        type="number"
-                        {...register('servings', { required: 'Servings is required', valueAsNumber: true })}
-                    />
-                    {errors.servings && <p style={{ color: 'red' }}>{errors.servings.message}</p>}
+
+                <div className="grid grid-cols-3 gap-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="servings">Servings</Label>
+                        <Input
+                            id="servings"
+                            type="number"
+                            {...register('servings', { required: 'Servings is required', valueAsNumber: true })}
+                        />
+                        {errors.servings && <p className="text-sm text-destructive">{errors.servings.message}</p>}
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="prep_minutes">Prep minutes</Label>
+                        <Input
+                            id="prep_minutes"
+                            type="number"
+                            {...register('prep_minutes', { required: 'Prep time is required', valueAsNumber: true })}
+                        />
+                        {errors.prep_minutes && <p className="text-sm text-destructive">{errors.prep_minutes.message}</p>}
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="cook_minutes">Cook minutes</Label>
+                        <Input
+                            id="cook_minutes"
+                            type="number"
+                            {...register('cook_minutes', { required: 'Cook time is required', valueAsNumber: true })}
+                        />
+                        {errors.cook_minutes && <p className="text-sm text-destructive">{errors.cook_minutes.message}</p>}
+                    </div>
                 </div>
-                <div>
-                    <label htmlFor="prep_minutes">Prep minutes</label>
-                    <input
-                        id="prep_minutes"
-                        type="number"
-                        {...register('prep_minutes', { required: 'Prep time is required', valueAsNumber: true })}
-                    />
-                    {errors.prep_minutes && <p style={{ color: 'red' }}>{errors.prep_minutes.message}</p>}
-                </div>
-                <div>
-                    <label htmlFor="cook_minutes">Cook minutes</label>
-                    <input
-                        id="cook_minutes"
-                        type="number"
-                        {...register('cook_minutes', { required: 'Cook time is required', valueAsNumber: true })}
-                    />
-                    {errors.cook_minutes && <p style={{ color: 'red' }}>{errors.cook_minutes.message}</p>}
-                </div>
-                <div>
+
+                <div className="grid gap-2">
                     {isEditMode && existingRecipe?.image_url && (
-                        <p>
-                            Current photo:{' '}
-                            <img src={existingRecipe.image_url} alt="" style={{ maxWidth: 150 }} />
-                        </p>
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm text-muted-foreground">Current photo:</span>
+                            <img src={existingRecipe.image_url} alt="" className="h-16 w-16 rounded-md object-cover" />
+                        </div>
                     )}
-                    <label htmlFor="image">
+                    <Label htmlFor="image">
                         Recipe Photo{isEditMode ? ' (leave blank to keep current)' : ''}
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                         id="image"
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/gif"
@@ -180,49 +191,61 @@ export default function RecipeEditorPage() {
                     />
                 </div>
 
-                <h2>Ingredients</h2>
-                <datalist id="ingredient-options">
-                    {(ingredients ?? []).map(ing => <option key={ing.id} value={ing.name} />)}
-                </datalist>
-                {fields.map((field, index) => (
-                    <div key={field.id}>
-                        <input
-                            list="ingredient-options"
-                            placeholder="Ingredient"
-                            {...register(`ingredients.${index}.ingredientName`, { required: 'Required' })}
-                        />
-                        <input
-                            type="number"
-                            step="any"
-                            placeholder="Qty"
-                            {...register(`ingredients.${index}.quantity`, { required: true, valueAsNumber: true })}
-                        />
-                        <input
-                            placeholder="Unit"
-                            {...register(`ingredients.${index}.unit`, { required: true })}
-                        />
-                        <input
-                            placeholder="Notes (optional)"
-                            {...register(`ingredients.${index}.notes`)}
-                        />
-                        <button type="button" onClick={() => remove(index)}>Remove</button>
-                        {errors.ingredients?.[index]?.ingredientName && (
-                            <p style={{ color: 'red' }}>{errors.ingredients[index]?.ingredientName?.message}</p>
-                        )}
-                    </div>
-                ))}
-                <button
-                    type="button"
-                    onClick={() => append({ ingredientName: '', quantity: 1, unit: '', notes: '' })}
-                >
-                    Add Ingredient
-                </button>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Ingredients</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <datalist id="ingredient-options">
+                            {(ingredients ?? []).map(ing => <option key={ing.id} value={ing.name} />)}
+                        </datalist>
+                        {fields.map((field, index) => (
+                            <div key={field.id} className="grid gap-1">
+                                <div className="flex gap-2">
+                                    <Input
+                                        list="ingredient-options"
+                                        placeholder="Ingredient"
+                                        {...register(`ingredients.${index}.ingredientName`, { required: 'Required' })}
+                                    />
+                                    <Input
+                                        type="number"
+                                        step="any"
+                                        placeholder="Qty"
+                                        className="w-24"
+                                        {...register(`ingredients.${index}.quantity`, { required: true, valueAsNumber: true })}
+                                    />
+                                    <Input
+                                        placeholder="Unit"
+                                        className="w-28"
+                                        {...register(`ingredients.${index}.unit`, { required: true })}
+                                    />
+                                    <Input
+                                        placeholder="Notes (optional)"
+                                        {...register(`ingredients.${index}.notes`)}
+                                    />
+                                    <Button type="button" variant="outline" size="sm" onClick={() => remove(index)}>
+                                        Remove
+                                    </Button>
+                                </div>
+                                {errors.ingredients?.[index]?.ingredientName && (
+                                    <p className="text-sm text-destructive">{errors.ingredients[index]?.ingredientName?.message}</p>
+                                )}
+                            </div>
+                        ))}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-fit"
+                            onClick={() => append({ ingredientName: '', quantity: 1, unit: '', notes: '' })}
+                        >
+                            Add Ingredient
+                        </Button>
+                    </CardContent>
+                </Card>
 
-                <div>
-                    <button type="submit" disabled={isSubmitting}>
-                        {isEditMode ? 'Save Changes' : 'Create Recipe'}
-                    </button>
-                </div>
+                <Button type="submit" disabled={isSubmitting}>
+                    {isEditMode ? 'Save Changes' : 'Create Recipe'}
+                </Button>
             </form>
         </main>
     )
