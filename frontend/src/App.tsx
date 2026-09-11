@@ -7,13 +7,16 @@ import ProtectedLayout from './components/ProtectedLayout'
 import MealPlansPage from './pages/MealPlansPage'
 import MealPlanDetailPage from './pages/MealPlanDetailPage'
 import ShoppingListPage from './pages/ShoppingListPage'
-
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 
 function App() {
 
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<ProtectedLayout />}>
         <Route path="/recipes" element={<RecipePage />} />
         <Route path="/recipes/new" element={<RecipeEditorPage />} />

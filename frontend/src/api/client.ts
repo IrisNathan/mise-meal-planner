@@ -15,6 +15,8 @@ export type MealPlanEntry = components['schemas']['MealPlanEntryRead']
 export type MealPlanEntryCreate = components['schemas']['MealPlanEntryCreate']
 export type MealPlanEntryUpdate = components['schemas']['MealPlanEntryUpdate']
 export type ShoppingListItem = components['schemas']['ShoppingListItem']
+export type PasswordResetRequest = components['schemas']['PasswordResetRequest']
+export type PasswordResetConfirm = components['schemas']['PasswordResetConfirm']
 
 const BASE = ''
 
@@ -56,6 +58,10 @@ export const api = {
     register: (body: UserCreate) =>
       request<User>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
     logout: () => request<void>('/auth/logout', { method: 'POST' }),
+    forgotPassword: (body: PasswordResetRequest) =>
+      request<{ message: string }>('/auth/forgot-password', { method: 'POST', body: JSON.stringify(body) }),
+    resetPassword: (body: PasswordResetConfirm) =>
+      request<{ message: string }>('/auth/reset-password', { method: 'POST', body: JSON.stringify(body) }),
   },
   recipes: {
     list: () => request<Recipe[]>('/recipes'),

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -46,7 +46,14 @@ export default function LoginPage() {
                             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="password">Password</Label>
+                                {mode === 'login' && (
+                                    <Link to="/forgot-password" className="text-sm underline text-muted-foreground">
+                                        Forgot password
+                                    </Link>
+                                )}
+                            </div>
                             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                         </div>
                     </CardContent>
